@@ -5,6 +5,8 @@
 
 export const MARKER: string;
 export const ISSUE_TITLE: string;
+export const ADV_START: string;
+export const ADV_END: string;
 
 export interface ParsedAudit {
   advisories: string[];
@@ -14,6 +16,8 @@ export interface ParsedAudit {
 export interface ExistingIssue {
   number: number;
   body: string;
+  /** Other open tracker issue numbers (ascending); the oldest is `number`. */
+  duplicates?: number[];
 }
 
 export interface AuditAction {
@@ -29,9 +33,15 @@ export interface BuildActionInput {
   existing: ExistingIssue | null;
   today: string;
   runUrl: string;
+  stage?: 'audit' | 'install';
 }
 
 export function parseAuditOutput(output: string): ParsedAudit;
+export function cleanOutput(output: string): string;
+export function parseAdvisorySection(body: string): string[] | null;
+export function isValidDate(s: string): boolean;
+export function listOpenIssuesArgs(repo: string): string[];
+export function fetchTracker(repo: string, run?: (args: string[]) => string): ExistingIssue | null;
 export function findTracker(issues: Array<Record<string, unknown>>): ExistingIssue | null;
 export function daysBetween(from: string, to: string): number;
 export function buildAction(input: BuildActionInput): AuditAction;

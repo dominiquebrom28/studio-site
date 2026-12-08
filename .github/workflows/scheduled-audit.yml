@@ -36,21 +36,31 @@ jobs:
       issues: write
     steps:
       - name: Checkout
+        id: checkout
         uses: actions/checkout@v4
 
       - name: Setup Node
+        id: setup
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
+      # Install and audit capture pass/fail without failing the step, so the
+      # issue sync below always runs. The job is failed at the end instead.
       - name: Install dependencies
-        run: npm ci
+        id: install
+        run: |
+          set +e
+          npm ci > "$RUNNER_TEMP/install-output.txt" 2>&1
+          code=$?
+          cat "$RUNNER_TEMP/install-output.txt"
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
 
-      # Capture pass/fail without failing the step, so the issue sync below
-      # always runs. The job is failed at the end instead.
       - name: Audit dependencies
         id: audit
+        if: steps.install.outputs.exit_code == '0'
         run: |
           set +e
           npm run audit > "$RUNNER_TEMP/audit-output.txt" 2>&1
@@ -59,19 +69,49 @@ jobs:
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           exit 0
 
+      # Runs whenever checkout and setup-node succeeded. A missing/empty exit
+      # code is treated as a failure (the script rejects it with exit 2).
+      # Manual runs on a non-default ref must not touch the shared tracker.
       - name: Sync tracking issue
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && steps.setup.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          AUDIT_EXIT_CODE: ${{ steps.audit.outputs.exit_code }}
-        run: >-
-          node scripts/scheduled-audit-issue.mjs
-          --repo "$GITHUB_REPOSITORY"
-          --exit-code "$AUDIT_EXIT_CODE"
-          --output-file "$RUNNER_TEMP/audit-output.txt"
-          --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-
-      - name: Fail if audit failed
-        if: steps.audit.outputs.exit_code != '0'
+          INSTALL_EXIT: ${{ steps.install.outputs.exit_code }}
+          AUDIT_EXIT: ${{ steps.audit.outputs.exit_code }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          echo "Dependency audit failed (exit code ${{ steps.audit.outputs.exit_code }}); see the tracking issue."
+          set -eu
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$REF_NAME" != "$DEFAULT_BRANCH" ]; then
+            echo "Manual run on '$REF_NAME' (default branch is '$DEFAULT_BRANCH'): not touching the tracking issue."
+            exit 0
+          fi
+          if [ "$INSTALL_EXIT" != "0" ]; then
+            stage=install
+            code="$INSTALL_EXIT"
+            file="$RUNNER_TEMP/install-output.txt"
+          else
+            stage=audit
+            code="$AUDIT_EXIT"
+            file="$RUNNER_TEMP/audit-output.txt"
+          fi
+          node scripts/scheduled-audit-issue.mjs \
+            --repo "$GITHUB_REPOSITORY" \
+            --stage "$stage" \
+            --exit-code "$code" \
+            --output-file "$file" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+      # Always ends the job red unless both install and audit exited 0
+      # (empty = did not run = red).
+      - name: Fail if install or audit failed
+        env:
+          INSTALL_EXIT: ${{ steps.install.outputs.exit_code }}
+          AUDIT_EXIT: ${{ steps.audit.outputs.exit_code }}
+        run: |
+          if [ "$INSTALL_EXIT" = "0" ] && [ "$AUDIT_EXIT" = "0" ]; then
+            exit 0
+          fi
+          echo "Dependency install/audit failed (install exit '${INSTALL_EXIT}', audit exit '${AUDIT_EXIT}'); see the tracking issue."
           exit 1
