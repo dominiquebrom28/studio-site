@@ -1,0 +1,117 @@
+# Scheduled dependency audit on `main`.
+#
+# WHY: from 2026-09-30 to 2026-12-08 the required `build` check was red at the
+# audit step because advisories were published against already-installed
+# dependencies; the gate only runs on PRs, so nobody was told (2026-12-08).
+# This workflow runs the same `npm run audit` daily on main and opens/updates/
+# closes a single tracking issue (scripts/scheduled-audit-issue.mjs), which
+# reaches the owner's inbox.
+#
+# CAVEAT: GitHub disables `schedule` triggers in a repository after 60 days
+# without repository activity, so a long quiet period can silently stop this
+# check. Running it once via `workflow_dispatch` (Actions tab -> Run workflow)
+# re-enables it.
+#
+# Out of scope on purpose: no auto-fix, no lockfile changes, no PR creation.
+
+name: Scheduled audit
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: scheduled-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        id: setup
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Install and audit capture pass/fail without failing the step, so the
+      # issue sync below always runs. The job is failed at the end instead.
+      - name: Install dependencies
+        id: install
+        run: |
+          set +e
+          npm ci > "$RUNNER_TEMP/install-output.txt" 2>&1
+          code=$?
+          cat "$RUNNER_TEMP/install-output.txt"
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Audit dependencies
+        id: audit
+        if: steps.install.outputs.exit_code == '0'
+        run: |
+          set +e
+          npm run audit > "$RUNNER_TEMP/audit-output.txt" 2>&1
+          code=$?
+          cat "$RUNNER_TEMP/audit-output.txt"
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      # Runs whenever checkout and setup-node succeeded. A missing/empty exit
+      # code is treated as a failure (the script rejects it with exit 2).
+      # Manual runs on a non-default ref must not touch the shared tracker.
+      - name: Sync tracking issue
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && steps.setup.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL_EXIT: ${{ steps.install.outputs.exit_code }}
+          AUDIT_EXIT: ${{ steps.audit.outputs.exit_code }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -eu
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$REF_NAME" != "$DEFAULT_BRANCH" ]; then
+            echo "Manual run on '$REF_NAME' (default branch is '$DEFAULT_BRANCH'): not touching the tracking issue."
+            exit 0
+          fi
+          if [ "$INSTALL_EXIT" != "0" ]; then
+            stage=install
+            code="$INSTALL_EXIT"
+            file="$RUNNER_TEMP/install-output.txt"
+          else
+            stage=audit
+            code="$AUDIT_EXIT"
+            file="$RUNNER_TEMP/audit-output.txt"
+          fi
+          node scripts/scheduled-audit-issue.mjs \
+            --repo "$GITHUB_REPOSITORY" \
+            --stage "$stage" \
+            --exit-code "$code" \
+            --output-file "$file" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+      # Always ends the job red unless both install and audit exited 0
+      # (empty = did not run = red).
+      - name: Fail if install or audit failed
+        env:
+          INSTALL_EXIT: ${{ steps.install.outputs.exit_code }}
+          AUDIT_EXIT: ${{ steps.audit.outputs.exit_code }}
+        run: |
+          if [ "$INSTALL_EXIT" = "0" ] && [ "$AUDIT_EXIT" = "0" ]; then
+            exit 0
+          fi
+          echo "Dependency install/audit failed (install exit '${INSTALL_EXIT}', audit exit '${AUDIT_EXIT}'); see the tracking issue."
+          exit 1
