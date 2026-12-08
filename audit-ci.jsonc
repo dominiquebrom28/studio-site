@@ -8,37 +8,16 @@
   "critical": true,
   "report-type": "important",
   "allowlist": [
-    // GHSA-qwww-vcr4-c8h2 — react-router "RSC Mode CSRF Bypass".
-    // NOT EXPLOITABLE HERE: this is a client-only Vite SPA that does not use
-    // React Router's RSC/server mode (no createStaticHandler, no server data
-    // routers) — the vulnerable code path is never mounted.
-    // FIX NOW AVAILABLE — trigger 1 below HAS FIRED. This entry is retained
-    // deliberately, not for lack of an alternative. Corrected 2026-08-04; the
-    // previous text read "NO FIX AVAILABLE: as of 2026-07-25 ... 7.18.1 (our
-    // version) is the latest published release", which stopped being true when
-    // react-router 8.3.0 shipped. Verified 2026-08-04: `npm view react-router
-    // version` = 8.3.0, above the vulnerable `>=7.12.0 <8.3.0` range. The 7.x
-    // line's latest (7.18.2) is still INSIDE that range, so no patch release
-    // clears this on 7.x — only the 8.x major does.
-    // WHY IT STAYS FOR NOW: still not exploitable here (see above — no RSC/server
-    // mode is mounted), and the upgrade is a major-version migration measured at
-    // ~28 files by the 2026-08-03 maintenance sweep. That is reviewed work with
-    // its own backlog item, not something to slip into an unrelated PR. This
-    // comment records that the exception is now a DEFERRAL WITH A KNOWN COST
-    // rather than an absence of options — which is exactly what the STANDING
-    // LESSON at the bottom of this file demands, and what this entry had already
-    // quietly stopped doing.
-    // REVISIT — remove this entry (and re-evaluate as a real risk) on EITHER
-    // trigger, whichever comes first:
-    //   1. FIRED 2026-08-04 — react-router 8.3.0 is published and clears the
-    //      range. Drop this entry as PART OF the 8.x migration; dropping it
-    //      before the migration lands just turns CI red with no fix staged.
-    //   2. this app stops being a static client-only SPA — i.e. it adds React
-    //      Router RSC/server mode, ANY route `action`/`loader` that mutates, or
-    //      an authenticated/mutating server endpoint. That is the change that
-    //      makes this advisory actually exploitable, so it must re-open the
-    //      review immediately, NOT wait for a patched release.
-    "GHSA-qwww-vcr4-c8h2"
+    // GHSA-qwww-vcr4-c8h2 (react-router "RSC Mode CSRF Bypass") WAS allowlisted
+    // here and was REMOVED 2026-12-08, because a 7.x patch release cleared it.
+    // The earlier note that no 7.x release clears the range (only 8.x) is no
+    // longer true: `npm audit fix` moved react-router 7.18.1 -> 7.18.7 and
+    // audit-ci itself reports "Consider not allowlisting advisory:
+    // GHSA-qwww-vcr4-c8h2". No 8.x migration is needed for this advisory.
+    // (The app was never exploitable here: client-only SPA, no RSC/server mode.)
+    //
+    // If this advisory ever reappears, do not re-allowlist on "not exploitable"
+    // alone: re-check the live advisory range and record a dated REVISIT trigger.
 
     // GHSA-mh99-v99m-4gvg (brace-expansion DoS) WAS allowlisted here and was
     // REMOVED 2026-08-03, because the entry had quietly stopped being true.
