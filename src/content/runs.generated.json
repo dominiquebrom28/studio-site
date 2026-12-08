@@ -320,5 +320,12 @@
     "title": "Maintenance sweep — 2026-11-16",
     "date": "2026-11-16",
     "kind": "maintenance-sweep"
+  },
+  {
+    "runId": "maintenance-2026-11-23",
+    "reportPath": "reports/maintenance-2026-11-23.md",
+    "title": "Maintenance sweep — 2026-11-23",
+    "date": "2026-11-23",
+    "kind": "maintenance-sweep"
   }
 ]
