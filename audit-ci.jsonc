@@ -16,6 +16,12 @@
     // GHSA-qwww-vcr4-c8h2". No 8.x migration is needed for this advisory.
     // (The app was never exploitable here: client-only SPA, no RSC/server mode.)
     //
+    // Why the old note was wrong (from the 2026-09-14 sweep, which made this
+    // same fix on a branch that never merged): the advisory carries TWO
+    // non-contiguous ranges, `>=7.12.0 <7.18.2` and `>=8.0.0 <8.3.0`, and npm
+    // flattened them into one `<8.3.0` span. CONSEQUENCE for the still-open 8.x
+    // migration: it must target >= 8.3.0, or it reintroduces this advisory.
+    //
     // If this advisory ever reappears, do not re-allowlist on "not exploitable"
     // alone: re-check the live advisory range and record a dated REVISIT trigger.
 
