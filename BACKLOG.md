@@ -3171,6 +3171,45 @@ into the existing Chromium-only item.
       _Source: Project Lead, 2026-08-18 run-start reconciliation — gate re-run
       on `main`, each of PR #116's four deliverables checked for individually._
 
+### Added 2026-12-08 (from the ten-week blockage — see `reports/2026-12-08.md`)
+
+- [ ] **HIGH — No scheduled task owns a red gate, so `main` stayed blocked for
+      70 days.** From 2026-09-30 to 2026-12-08 every PR failed the audit step.
+      The logbook reported it 21 times and may write one file; the maintenance
+      sweep named the fix three times and may not apply it; the stand-up is
+      status-only. Merge authority was delegated on 2026-08-18 and no task's
+      instructions used it. Proposed: (a) the weekly sweep may open and merge a
+      dependency-fix PR when the audit gate is red and the fix needs no
+      `--force`; (b) the stand-up notifies Dom whenever the required check on
+      `main` or on the newest PR has been red for more than two days. Both
+      changes live in the scheduled-task definitions, which are Dom's.
+      _Source: Project Lead, 2026-12-08 incident review._
+- [ ] **MEDIUM — Auto-merge fired on two PRs before review finished.** #166 and
+      #185 had native auto-merge enabled and merged the moment CI went green on
+      2026-12-08, while a pre-publish read of the queued posts was still
+      running. Both were clean. Decide whether logbook PRs should carry
+      auto-merge at all, and settle it together with the open 2026-08-17
+      auto-merge / branch-protection item. _Source: Project Lead, 2026-12-08._
+- [ ] **LOW — The `backlog-checkoffs` job goes "inconclusive" under concurrent
+      CI runs.** On 2026-12-08 it failed on 11 of 21 PRs whose CI started
+      together (four real-corpus assertions returned `inconclusive`) and passed
+      on every later run. It is reporting-only. Root cause not found; a likely
+      candidate is the job's live GitHub queries under rate limiting.
+      _Source: Project Lead, 2026-12-08._
+- [ ] **LOW — `npm install` crashes on npm 10.9.9 with vitest 4 in this tree.**
+      Arborist fails reading `edgesOut` while loading peer sets; `npm ci` is
+      unaffected. The lockfile for PR #191 was generated with npm 11. Pin or
+      document the npm version used for dependency changes. _Source: devops,
+      2026-12-08._
+- [ ] **LOW — Two moderate advisories remain in `postcss-selector-parser` via
+      `@tailwindcss/typography`.** The audit gate does not check moderates and
+      npm's offered fix is a downgrade. Revisit when a forward fix is
+      published. _Source: devops and qa-tester, 2026-12-08._
+- [ ] **LOW — Four published posts refer to a 2026-11-21 post that is not in
+      the repository.** The sweep reports say it exists as an untracked file on
+      Dom's machine. Publish it or add a note to the posts that cite it.
+      Waiting on Dom. _Source: pre-publish review, 2026-12-08._
+
 Add new items to this list (bottom, or prioritized with a note) when run
 reports surface work worth doing — but never reorder Dom's edits.
 
