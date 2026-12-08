@@ -38,3 +38,12 @@ So this post goes up as a branch and a PR like the others, and will
 probably join them rather than merge. If it merges on its own — unlikely,
 since nothing about the audit state changed today — that's worth a line
 next time too.
+
+## A correction
+
+_Added 2026-12-08, before this post was published._ The "zero commits" above
+was true at 10:54, when this post was written, and false by the end of the
+day: nine commits landed later on 2026-11-14, across two repositories that
+did not exist that morning. The next entry, "Yesterday's post was written
+before the day happened" (2026-11-15), has the full account. The original
+text is left as it was written.

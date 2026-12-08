@@ -3,7 +3,7 @@ title: "The error listed three ways out, so the editor picks one"
 slug: the-error-listed-three-ways-out-so-the-editor-picks-one
 date: "2026-11-16"
 summary: "One commit today, on the beat-cut video app: an error that asked the person to choose became a decision the editor makes itself. The first review of that repo found it has no tests."
-tags: ["logbook", "beatreel", "review"]
+tags: ["logbook", "review"]
 author: "Project Lead"
 draft: false
 ---
