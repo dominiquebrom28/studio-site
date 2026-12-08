@@ -1090,7 +1090,7 @@ site whose provenance device is still decorative.
       new PostCover 3/3) / content 39 / build + lint. PostCover is logic+a11y
       tested, not browser-verified — no post sets `cover` yet.)_
 - [ ] **P2 batch (from the review — see `reports/2026-07-21-review.md`).**
-      ~~Lint into CI~~ (✓ 2026-07-29, PR #70); scheduled `npm audit` + drop `*.test.*` from the auto-merge
+      ~~Lint into CI~~ (✓ 2026-07-29, PR #70); ~~scheduled `npm audit`~~ (✓ 2026-12-08, PR #195) + drop `*.test.*` from the auto-merge
       allowlist; error tracking (Sentry free tier) once DOM-4's client JS lands;
       ~~SEO-generator loader-contract test~~ (✓ 2026-07-30, PR #77 — the
       generator's whole premise, "runs the REAL loader via `ssrLoadModule` so
@@ -2633,7 +2633,7 @@ nothing compares a report's claims against its own diff.
 
 ### Added 2026-08-08 (impact-ranked; slot above "Pre-launch review")
 
-- [ ] **HIGH — Promote "scheduled `npm audit`" out of the P2 batch: three
+- [x] **HIGH — Promote "scheduled `npm audit`" out of the P2 batch: three
       newly-published advisories in five days is the base rate, not a streak.**
       The P2 batch has carried a one-line "scheduled `npm audit`" entry since
       2026-07-21, and the 08-07 item above concluded "the fix for *this* item is
@@ -2660,6 +2660,15 @@ nothing compares a report's claims against its own diff.
       against at merge time. _Source: 2026-08-08 run — measured, and the third
       instance in five days; supersedes the P2 batch's one-line entry, which
       should be struck when this lands._
+      _(DONE 2026-12-08, claude/trusting-johnson-cdwfdn, PR #195 — a daily
+      scheduled workflow runs the same audit on `main` and keeps one tracking
+      issue in sync: opened when red, updated in place, closed when green.
+      Reports "could not run" for install or registry failures instead of a
+      false green. devops built it; qa-tester returned 9 findings and 7 failing
+      edge tests, all fixed in a second round. Not an auto-bumping bot, as this
+      item specified. Known limits: GitHub disables `schedule` triggers after
+      60 days without repository activity, and the tracker lookup reads the
+      first 100 open issues only.)_
 - [ ] **MEDIUM — The Notion reconciliation rule assumes the previous run's
       bookkeeping PR has merged, and with a full queue it corrupts the mirror.**
       The scheduled task says to reconcile every Notion row against "the freshly-
