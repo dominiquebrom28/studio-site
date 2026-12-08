@@ -2884,6 +2884,10 @@ nothing compares a report's claims against its own diff.
       `npm audit --omit=dev` 0 vulns, gate passes with the allowlist EMPTY,
       607 unit + 64 e2e tests pass. Declared floors also raised — this item
       noted `package.json` still declared `^7.18.1`, a now-vulnerable floor.)_
+      _(Landed 2026-12-08: that branch sat unmerged behind the red audit gate
+      for 85 days. The advisory was actually cleared on `main` by PR #191
+      (react-router 7.18.7, allowlist emptied); the 2026-09-14 branch was then
+      merged for its report, the raised floors and the 8.x-migration note.)_
 
 - [ ] **HIGH — Two of the studio's own PRs sat red for six days and no run
       noticed.** #116 (typecheck) and #117 (`check:report-claims`) went red on
